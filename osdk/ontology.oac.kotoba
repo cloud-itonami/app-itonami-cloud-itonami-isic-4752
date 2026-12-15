@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-4752
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.hardwarepaintglassretailops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-4752")
+  (:iri-base "https://itonami.cloud/ns/hardware-paint-glass-retail-ops#")
+
+  (class :hardware-paint-glass-retail-ops/RetailTransaction
+    (:extends [:kotoba/Resource])
+    (:implements [:hardware-paint-glass-retail-ops/DomainGovernedArtifact])
+    (:primary-key :hardware-paint-glass-retail-ops/entityId)
+    (:required [:hardware-paint-glass-retail-ops/entityId :hardware-paint-glass-retail-ops/transactionType :hardware-paint-glass-retail-ops/totalAmount :hardware-paint-glass-retail-ops/occurredAt :hardware-paint-glass-retail-ops/isHazmatInvolved])
+    (:invariant "Every transaction must reference at least one InventoryItem and record occurredAt before totalAmount.")
+    (:meaning "Immutable append-only log of all sales and return events"))
+
+  (class :hardware-paint-glass-retail-ops/InventoryItem
+    (:extends [:kotoba/Resource])
+    (:implements [:hardware-paint-glass-retail-ops/DomainGovernedArtifact])
+    (:primary-key :hardware-paint-glass-retail-ops/entityId)
+    (:required [:hardware-paint-glass-retail-ops/entityId :hardware-paint-glass-retail-ops/skuCode :hardware-paint-glass-retail-ops/category :hardware-paint-glass-retail-ops/quantityOnHand :hardware-paint-glass-retail-ops/unitPrice :hardware-paint-glass-retail-ops/lastRestockedAt])
+    (:invariant "If isHazmatInvolved is true, a linked FloorStaffSchedule with isCertifiedForHazmat=true must exist.")
+    (:meaning "Enforces that no RetailTransaction with isHazmatInvolved=true proceeds without a certified FloorStaffSchedule assignment"))
+
+  (class :hardware-paint-glass-retail-ops/TintingOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:hardware-paint-glass-retail-ops/DomainGovernedArtifact])
+    (:primary-key :hardware-paint-glass-retail-ops/entityId)
+    (:required [:hardware-paint-glass-retail-ops/entityId :hardware-paint-glass-retail-ops/colorFormula :hardware-paint-glass-retail-ops/glassDimensions :hardware-paint-glass-retail-ops/estimatedCompletion :hardware-paint-glass-retail-ops/isCompleted])
+    (:invariant "A VendorSupplyOrder cannot be marked isReceived=true unless placedAt is non-null and orderAmount > 0.")
+    (:meaning "Manages the lifecycle of VendorSupplyOrder from placement through receipt confirmation"))
+
+  (class :hardware-paint-glass-retail-ops/VendorSupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:hardware-paint-glass-retail-ops/DomainGovernedArtifact])
+    (:primary-key :hardware-paint-glass-retail-ops/entityId)
+    (:required [:hardware-paint-glass-retail-ops/entityId :hardware-paint-glass-retail-ops/vendorName :hardware-paint-glass-retail-ops/orderAmount :hardware-paint-glass-retail-ops/placedAt :hardware-paint-glass-retail-ops/isReceived])
+    (:invariant "A new VendorSupplyOrder must be created when quantityOnHand falls below the reorder point for any InventoryItem.")
+    (:meaning "Determines when a VendorSupplyOrder should be raised based on InventoryItem.quantityOnHand thresholds"))
+
+  (class :hardware-paint-glass-retail-ops/FloorStaffSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:hardware-paint-glass-retail-ops/DomainGovernedArtifact])
+    (:primary-key :hardware-paint-glass-retail-ops/entityId)
+    (:required [:hardware-paint-glass-retail-ops/entityId :hardware-paint-glass-retail-ops/staffName :hardware-paint-glass-retail-ops/shiftStart :hardware-paint-glass-retail-ops/shiftEnd :hardware-paint-glass-retail-ops/isCertifiedForHazmat])
+    (:invariant "No RetailTransaction may be active during a shift window without at least one linked FloorStaffSchedule entry.")
+    (:meaning "Assigns FloorStaffSchedule entries to RetailTransactions ensuring coverage and certification alignment"))
+
+  (class :hardware-paint-glass-retail-ops/SafetyConcernFlag
+    (:extends [:kotoba/Resource])
+    (:implements [:hardware-paint-glass-retail-ops/DomainGovernedArtifact])
+    (:primary-key :hardware-paint-glass-retail-ops/entityId)
+    (:required [:hardware-paint-glass-retail-ops/entityId :hardware-paint-glass-retail-ops/concernType :hardware-paint-glass-retail-ops/severity :hardware-paint-glass-retail-ops/raisedAt :hardware-paint-glass-retail-ops/isResolved])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A flagged hazmat-handling or consumer-safety concern requiring follow-up."))
+
+  (relation :hardware-paint-glass-retail-ops/transactionContainsItem
+    (:from :hardware-paint-glass-retail-ops/RetailTransaction)
+    (:to :hardware-paint-glass-retail-ops/InventoryItem)
+    (:foreign-key :hardware-paint-glass-retail-ops/entityId))
+
+  (relation :hardware-paint-glass-retail-ops/tintingOrderReferencesItem
+    (:from :hardware-paint-glass-retail-ops/TintingOrder)
+    (:to :hardware-paint-glass-retail-ops/InventoryItem)
+    (:foreign-key :hardware-paint-glass-retail-ops/entityId))
+
+  (relation :hardware-paint-glass-retail-ops/supplyOrderReplenishesItem
+    (:from :hardware-paint-glass-retail-ops/VendorSupplyOrder)
+    (:to :hardware-paint-glass-retail-ops/InventoryItem)
+    (:foreign-key :hardware-paint-glass-retail-ops/entityId))
+
+  (relation :hardware-paint-glass-retail-ops/scheduleAssignedToTransaction
+    (:from :hardware-paint-glass-retail-ops/FloorStaffSchedule)
+    (:to :hardware-paint-glass-retail-ops/RetailTransaction)
+    (:foreign-key :hardware-paint-glass-retail-ops/entityId))
+
+  (relation :hardware-paint-glass-retail-ops/concernFlagRaisedOnTransaction
+    (:from :hardware-paint-glass-retail-ops/SafetyConcernFlag)
+    (:to :hardware-paint-glass-retail-ops/RetailTransaction)
+    (:foreign-key :hardware-paint-glass-retail-ops/entityId))
+
+  (action :hardware-paint-glass-retail-ops/log-retail-transaction
+    (:target :hardware-paint-glass-retail-ops/RetailTransaction)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new sales or return transaction with amount, type, and hazmat indicator."))
+
+  (action :hardware-paint-glass-retail-ops/update-inventory-level
+    (:target :hardware-paint-glass-retail-ops/InventoryItem)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adjust the quantity on hand for a merchandise item after sale, return, or restock."))
+
+  (action :hardware-paint-glass-retail-ops/complete-tinting-order
+    (:target :hardware-paint-glass-retail-ops/TintingOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a custom tinting or glass cutting order as fulfilled."))
+
+  (action :hardware-paint-glass-retail-ops/confirm-supply-receipt
+    (:target :hardware-paint-glass-retail-ops/VendorSupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Confirm that goods from a vendor supply order have been received and logged."))
+
+  (action :hardware-paint-glass-retail-ops/raise-safety-concern
+    (:target :hardware-paint-glass-retail-ops/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flag a hazmat-handling or consumer-safety concern for follow-up investigation."))
+
+  (action :hardware-paint-glass-retail-ops/resolve-safety-concern
+    (:target :hardware-paint-glass-retail-ops/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a previously raised safety concern as resolved after corrective action."))
+
+)
