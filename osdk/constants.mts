@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isic-4752" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-475-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.hardwarepaintglassretailops" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isic4752" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsic4752" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Hardware Paint Glass Retail Operations" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for ISIC Rev.5 4752 specialty retail operations covering sales, inventory, tinting orders, vendor supply coordination, floor-staff scheduling, and hazmat safety flagging." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/hardware-paint-glass-retail-ops-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISIC-4752 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISIC-4752: cloud-itonami-isic-4752" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.SangyoKeizaiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isic4752ToRepositoryAnchor",
+    "fromObject": "Isic4752SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isic4752ToCanonicalParent",
+    "fromObject": "Isic4752SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 9 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isic-4752-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,37 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "RetailTransaction": "entityId",
-  "InventoryItem": "entityId",
-  "TintingOrder": "entityId",
-  "VendorSupplyOrder": "entityId",
-  "FloorStaffSchedule": "entityId",
-  "SafetyConcernFlag": "entityId"
+  "Isic4752SchemeEntry": "schemeEntryId",
+  "Isic4752ConceptNode": "conceptNodeId",
+  "Isic4752CrosswalkEdge": "crosswalkEdgeId",
+  "Isic4752Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "log-retail-transaction": {
-    "objectType": "RetailTransaction",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isic4752SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "update-inventory-level": {
-    "objectType": "InventoryItem",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Isic4752ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "complete-tinting-order": {
-    "objectType": "TintingOrder",
-    "primaryKey": "entityId"
-  },
-  "confirm-supply-receipt": {
-    "objectType": "VendorSupplyOrder",
-    "primaryKey": "entityId"
-  },
-  "raise-safety-concern": {
-    "objectType": "SafetyConcernFlag",
-    "primaryKey": "entityId"
-  },
-  "resolve-safety-concern": {
-    "objectType": "SafetyConcernFlag",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Isic4752CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
